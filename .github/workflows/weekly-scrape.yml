@@ -1,0 +1,34 @@
+name: Scraper MaddyMoney hebdomadaire
+
+on:
+  # Chaque lundi à 8h00 (heure de Paris = UTC+1 en hiver, UTC+2 en été)
+  # On utilise 7h00 UTC pour couvrir les deux saisons
+  schedule:
+    - cron: "0 7 * * 1"
+
+  # Permet de lancer manuellement depuis l'onglet "Actions" de GitHub
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    name: Récupérer les levées de fonds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Configurer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lancer le scraper
+        env:
+          GOOGLE_SHEETS_WEBHOOK_URL: ${{ secrets.GOOGLE_SHEETS_WEBHOOK_URL }}
+        run: python scraper.py
